@@ -546,6 +546,23 @@ html.gopen main *,html.gopen main *::before,html.gopen main *::after,html.gopen 
     <div class="gbtn"><button id="enter">進入</button><button id="nope">我拒絕</button></div>
   </div>
 </div>
+<script>
+{const gate=document.getElementById('gate');
+let ok=false;try{ok=sessionStorage.getItem('msm-in')==='1'}catch(e){}
+if(ok)gate.classList.add('off');
+else{const t0=performance.now(),tc=document.getElementById('gtc'),lg=document.getElementById('glog'),gb=document.querySelector('.gbox');
+const p2=n=>String(n).padStart(2,'0');
+const ti=setInterval(()=>{if(gate.classList.contains('off'))return clearInterval(ti);const ms=performance.now()-t0,f=Math.floor(ms/1000*30)%30,sec=Math.floor(ms/1000);tc.textContent=p2(Math.floor(sec/3600))+':'+p2(Math.floor(sec/60)%60)+':'+p2(sec%60)+':'+p2(f)},33);
+['掃描中...','身分：未知','心率：略快','已記錄裝置資訊','觀察開始'].forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent='> '+t;lg.appendChild(d)},500+i*550));
+const ps=[...gb.querySelectorAll('[data-l]')];
+setTimeout(()=>{gb.classList.add('show');let i=0,c=0;
+const ty=setInterval(()=>{const p=ps[i],L=p.dataset.l;c++;p.textContent=L.slice(0,c);
+if(c>=L.length){i++;c=0;if(i>=ps.length){clearInterval(ty);ps[ps.length-1].classList.add('cur');
+ps[1].innerHTML='&gt; 已加入觀察名單 <span class="w">#0413</span>';gb.classList.add('done')}}},45)},3200);}
+document.getElementById('enter').onclick=()=>{gate.classList.add('off');try{sessionStorage.setItem('msm-in','1')}catch(e){}};
+const nope=document.getElementById('nope');
+nope.onclick=()=>{nope.textContent='太遲了';setTimeout(()=>{gate.classList.add('off');try{sessionStorage.setItem('msm-in','1')}catch(e){}},900)};}
+</script>
 <main>
 <header>
 <p class="mono">&gt; CONNECTION ESTABLISHED_</p>
@@ -651,23 +668,7 @@ html.gopen main *,html.gopen main *::before,html.gopen main *::after,html.gopen 
 </div>
 <div id="pops" aria-live="assertive"></div>
 
-<script>
-{const gate=document.getElementById('gate');
-let ok=false;try{ok=sessionStorage.getItem('msm-in')==='1'}catch(e){}
-if(ok)gate.classList.add('off');
-else{const t0=performance.now(),tc=document.getElementById('gtc'),lg=document.getElementById('glog'),gb=document.querySelector('.gbox');
-const p2=n=>String(n).padStart(2,'0');
-const ti=setInterval(()=>{if(gate.classList.contains('off'))return clearInterval(ti);const ms=performance.now()-t0,f=Math.floor(ms/1000*30)%30,sec=Math.floor(ms/1000);tc.textContent=p2(Math.floor(sec/3600))+':'+p2(Math.floor(sec/60)%60)+':'+p2(sec%60)+':'+p2(f)},33);
-['掃描中...','身分：未知','心率：略快','已記錄裝置資訊','觀察開始'].forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent='> '+t;lg.appendChild(d)},500+i*550));
-const ps=[...gb.querySelectorAll('[data-l]')];
-setTimeout(()=>{gb.classList.add('show');let i=0,c=0;
-const ty=setInterval(()=>{const p=ps[i],L=p.dataset.l;c++;p.textContent=L.slice(0,c);
-if(c>=L.length){i++;c=0;if(i>=ps.length){clearInterval(ty);ps[ps.length-1].classList.add('cur');
-ps[1].innerHTML='&gt; 已加入觀察名單 <span class="w">#0413</span>';gb.classList.add('done')}}},45)},3200);}
-document.getElementById('enter').onclick=()=>{gate.classList.add('off');try{sessionStorage.setItem('msm-in','1')}catch(e){}};
-const nope=document.getElementById('nope');
-nope.onclick=()=>{nope.textContent='太遲了';setTimeout(()=>{gate.classList.add('off');try{sessionStorage.setItem('msm-in','1')}catch(e){}},900)};}
-const tabs=document.querySelectorAll('[data-t]');
+<script>const tabs=document.querySelectorAll('[data-t]');
 tabs.forEach(t=>t.addEventListener('click',()=>{
 tabs.forEach(x=>{x.setAttribute('aria-selected',x===t);document.getElementById(x.dataset.t).hidden=x!==t});
 }));
@@ -901,7 +902,7 @@ reset();}
 new MutationObserver(upd).observe(gw,{attributes:true,attributeFilter:['hidden','class']});}
 document.addEventListener('visibilitychange',()=>{document.title=document.hidden?'觀察對象已離開':'棉花糖的自介'});
 
-(()=>{let idleT;const IDLE=20*60*1000;const kick=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(offs.hidden&&!document.getElementById('gate'))offs.hidden=false},IDLE)};['pointerdown','keydown','scroll','touchstart','wheel','mousemove'].forEach(e=>addEventListener(e,kick,{passive:true}));kick()})();
+(()=>{let idleT;const IDLE=20*60*1000;const kick=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(offs.hidden&&document.getElementById('gate').classList.contains('off'))offs.hidden=false},IDLE)};['pointerdown','keydown','scroll','touchstart','wheel','mousemove'].forEach(e=>addEventListener(e,kick,{passive:true}));kick()})();
 </script>
 </body>
 </html>
